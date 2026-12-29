@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Social Media Content Calendar (demo)</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary: #0f9d8a;
+        --primary-light: #2fbfa9;
+        --primary-dark: #0b7d6e;
+        --secondary: #5fd0bd;
+        --success: #4cc9f0;
+        --light: #f8f9fa;
+        --dark: #121212;
+        --dark-card: #1e1e1e;
+        --dark-border: #333333;
+        --gray: #a0a0a0;
+        --light-gray: #2d2d2d;
+        --border-radius: 12px;
+        --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        --transition: all 0.3s ease;
+      }
+
+      .light-mode {
+        --primary: #0f9d8a;
+        --primary-light: #2fbfa9;
+        --primary-dark: #0b7d6e;
+        --secondary: #5fd0bd;
+        --success: #4cc9f0;
+        --light: #ffffff;
+        --dark: #333333;
+        --dark-card: #f8f9fa;
+        --dark-border: #e0e0e0;
+        --gray: #6c757d;
+        --light-gray: #e9ecef;
+        --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: linear-gradient(135deg, #0f0f0f 0%, #2a2a2a 100%);
+        color: var(--light);
+        line-height: 1.6;
+        padding: 20px;
+        min-height: 100vh;
+        transition: var(--transition);
+      }
+
+      body.light-mode {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        color: var(--dark);
+      }
+
+      .container {
+        max-width: 1400px;
+        margin: 0 auto;
+      }
+
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding: 20px;
+        background: var(--dark-card);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+      }
+
+      body.light-mode header {
+        background: var(--light);
+      }
+
+      .logo-container {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .logo-placeholder {
+        width: 110px;
+        height: 110px;
+        flex-shrink: 0;
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        overflow: hidden;
+        background: #ffffff;
+        border: 3px solid var(--primary);
+        transition: var(--transition);
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      #today-btn {
+        width: auto;
+      }
+
+      /* Past day styles */
+      .day.past {
+        background: var(--light-gray);
+        color: var(--gray);
+        cursor: not-allowed;
+        opacity: 0.6;
+      }
+
+      .day.past:hover {
+        background: var(--light-gray);
+        transform: none;
+        box-shadow: none;
+      }
+
+      .day.past .day-number {
+        color: var(--gray);
+      }
+
+      .day.past .event {
+        background: var(--gray);
+        cursor: not-allowed;
+      }
+
+      .day.past .event:hover {
+        background: var(--gray);
+      }
+
+      /* Form validation styles */
+      input:user-invalid {
+        border-color: #e63946;
+      }
+
+      .logo-placeholder img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .header-text {
+        display: flex;
+        flex-direction: column;
+      }
+
+      h1 {
+        color: var(--primary);
+        margin-bottom: 5px;
+        font-size: 2.2rem;
+        font-weight: 700;
+      }
+
+      .slogan {
+        color: var(--gray);
+        font-size: 1.1rem;
+        font-weight: 500;
+      }
+
+      .theme-toggle {
+        background: var(--dark-border);
+        border: none;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+        color: var(--gray);
+        font-size: 1.2rem;
+      }
+
+      .theme-toggle:hover {
+        background: var(--primary);
+        color: white;
+        transform: scale(1.05);
+      }
+
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 25px;
+      }
+
+      .stat-card {
+        background: var(--dark-card);
+        border-radius: var(--border-radius);
+        padding: 20px;
+        text-align: center;
+        box-shadow: var(--shadow);
+        transition: var(--transition);
+        border-left: 4px solid var(--primary);
+      }
+
+      body.light-mode .stat-card {
+        background: var(--light);
+      }
+
+      .stat-value {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 10px 0;
+      }
+
+      .stat-label {
+        font-size: 0.9rem;
+        color: var(--gray);
+      }
+
+      .calendar-container {
+        display: grid;
+        grid-template-columns: 1fr 350px;
+        gap: 25px;
+        margin-bottom: 30px;
+      }
+
+      @media (max-width: 992px) {
+        .calendar-container {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .calendar-wrapper {
+        background: var(--dark-card);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+        overflow: hidden;
+        transition: var(--transition);
+      }
+
+      body.light-mode .calendar-wrapper {
+        background: var(--light);
+      }
+
+      .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--dark-border);
+      }
+
+      .month-nav {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .month-year {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--primary);
+        min-width: 200px;
+        text-align: center;
+      }
+
+      .nav-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .nav-btn:hover {
+        background: var(--primary-dark);
+        transform: scale(1.05);
+      }
+
+      .weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+        margin-bottom: 10px;
+      }
+
+      .weekday {
+        text-align: center;
+        font-weight: 600;
+        color: var(--primary);
+        padding: 10px 5px;
+      }
+
+      .calendar {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .day {
+        background: var(--dark-card);
+        border: 1px solid var(--dark-border);
+        border-radius: var(--border-radius);
+        padding: 10px;
+        min-height: 120px;
+        transition: var(--transition);
+        cursor: pointer;
+        position: relative;
+      }
+
+      body.light-mode .day {
+        background: var(--light);
+        border: 1px solid var(--light-gray);
+      }
+
+      .day:hover {
+        background: var(--light-gray);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      }
+
+      .day.empty {
+        background: var(--light-gray);
+        cursor: default;
+      }
+
+      .day.empty:hover {
+        background: var(--light-gray);
+        transform: none;
+        box-shadow: none;
+      }
+
+      .day-number {
+        font-weight: 600;
+        margin-bottom: 5px;
+        color: var(--light);
+      }
+
+      body.light-mode .day-number {
+        color: var(--dark);
+      }
+
+      .day.today .day-number {
+        background: var(--primary);
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 8px;
+      }
+
+      .events {
+        max-height: 70px;
+        overflow-y: auto;
+      }
+
+      .event {
+        background: var(--primary-light);
+        color: white;
+        padding: 4px 6px;
+        border-radius: 4px;
+        margin-top: 4px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        transition: var(--transition);
+      }
+
+      .event:hover {
+        background: var(--primary-dark);
+      }
+
+      .platform-tag {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.3);
+        padding: 1px 4px;
+        margin-right: 3px;
+        border-radius: 3px;
+        font-size: 0.7rem;
+      }
+
+      .sidebar {
+        background: var(--dark-card);
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        padding: 20px;
+        height: fit-content;
+        transition: var(--transition);
+      }
+
+      body.light-mode .sidebar {
+        background: var(--light);
+      }
+
+      .sidebar h3 {
+        color: var(--primary);
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--dark-border);
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--light);
+      }
+
+      body.light-mode label {
+        color: var(--dark);
+      }
+
+      input,
+      textarea,
+      select {
+        width: 100%;
+        padding: 12px;
+        background: var(--dark);
+        border: 1px solid var(--dark-border);
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        transition: var(--transition);
+        color: var(--light);
+      }
+
+      body.light-mode input,
+      body.light-mode textarea,
+      body.light-mode select {
+        background: var(--light);
+        border: 1px solid var(--light-gray);
+        color: var(--dark);
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(15, 157, 138, 0.2);
+      }
+
+      input[type="checkbox"] {
+        width: auto;
+        accent-color: var(--primary);
+      }
+
+      textarea {
+        min-height: 100px;
+        resize: vertical;
+      }
+
+      .platforms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .platform-option {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--light);
+      }
+
+      body.light-mode .platform-option {
+        color: var(--dark);
+      }
+
+      .file-upload {
+        position: relative;
+        display: inline-block;
+        width: 100%;
+      }
+
+      .file-upload-label {
+        display: block;
+        padding: 12px;
+        background: var(--dark);
+        border: 1px dashed var(--gray);
+        border-radius: var(--border-radius);
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition);
+        color: var(--light);
+      }
+
+      body.light-mode .file-upload-label {
+        background: var(--light-gray);
+        color: var(--dark);
+      }
+
+      .file-upload-label:hover {
+        background: var(--light-gray);
+        border-color: var(--primary);
+      }
+
+      .file-name {
+        margin-top: 8px;
+        font-size: 0.9rem;
+        color: var(--gray);
+      }
+
+      .btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+      }
+
+      .btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+      }
+
+      .social-accounts {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid var(--dark-border);
+      }
+
+      .account-list {
+        margin-bottom: 15px;
+      }
+
+      .account-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px;
+        background: var(--dark);
+        border-radius: var(--border-radius);
+        margin-bottom: 8px;
+      }
+
+      body.light-mode .account-item {
+        background: var(--light-gray);
+      }
+
+      .account-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .account-platform {
+        font-weight: 600;
+        color: var(--primary);
+      }
+
+      .btn-outline {
+        background: transparent;
+        border: 2px solid var(--primary);
+        color: var(--primary);
+        padding: 8px 15px;
+        margin: 5px;
+        width: auto;
+      }
+
+      .btn-outline:hover {
+        background: var(--primary);
+        color: white;
+      }
+
+      .scheduled-badge {
+        background: var(--success);
+        color: white;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        margin-left: 10px;
+      }
+
+      .btn-schedule {
+        background: var(--success);
+        margin-top: 10px;
+        width: auto;
+      }
+
+      .btn-schedule:hover {
+        background: #3a86ff;
+      }
+
+      .events-list {
+        margin-top: 30px;
+      }
+
+      .events-list h3 {
+        color: var(--primary);
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--dark-border);
+      }
+
+      .event-item {
+        background: var(--dark-card);
+        border-radius: var(--border-radius);
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid var(--primary);
+        transition: var(--transition);
+      }
+
+      body.light-mode .event-item {
+        background: var(--light);
+      }
+
+      .event-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+
+      .event-title {
+        font-weight: 600;
+        color: var(--light);
+      }
+
+      body.light-mode .event-title {
+        color: var(--dark);
+      }
+
+      .event-date {
+        color: var(--gray);
+        font-size: 0.9rem;
+      }
+
+      .event-caption {
+        color: var(--gray);
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+      }
+
+      .event-platforms {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+      }
+
+      .event-platform {
+        background: var(--light-gray);
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        color: var(--light);
+      }
+
+      body.light-mode .event-platform {
+        background: var(--light-gray);
+        color: var(--dark);
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .modal-content {
+        background: var(--dark-card);
+        border-radius: var(--border-radius);
+        width: 90%;
+        max-width: 500px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        transition: var(--transition);
+      }
+
+      body.light-mode .modal-content {
+        background: var(--light);
+      }
+
+      .modal-header {
+        background: var(--primary);
+        color: white;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .modal-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+      }
+
+      .close-modal {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 1.5rem;
+        cursor: pointer;
+      }
+
+      .modal-body {
+        padding: 20px;
+      }
+
+      .day-events {
+        max-height: 300px;
+        overflow-y: auto;
+      }
+
+      .day-event {
+        background: var(--dark);
+        border-radius: var(--border-radius);
+        padding: 15px;
+        margin-bottom: 15px;
+      }
+
+      body.light-mode .day-event {
+        background: var(--light-gray);
+      }
+
+      .no-events {
+        text-align: center;
+        color: var(--gray);
+        padding: 20px;
+      }
+
+      .event-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .btn-edit {
+        background: var(--success);
+      }
+
+      .btn-delete {
+        background: #e63946;
+      }
+
+      .btn-edit:hover {
+        background: #3a86ff;
+      }
+
+      .btn-delete:hover {
+        background: #d00000;
+      }
+
+      .account-actions,
+      .social-accounts h3 {
+        margin-bottom: 10px;
+      }
+
+      .social-accounts h3 {
+        color: var(--primary);
+      }
+
+      .file-name {
+        overflow-wrap: anywhere;
+      }
+
+      #cancel-edit {
+        margin-top: 10px;
+      }
+
+      @media (max-width: 700px) {
+        header {
+          gap: 10px;
+          padding: 12px;
+        }
+        .logo-placeholder {
+          width: 72px;
+          height: 72px;
+          padding: 9px;
+        }
+        h1 {
+          font-size: 1.3rem;
+        }
+        .stats {
+          grid-template-columns: 1fr;
+        }
+        .calendar-wrapper {
+          padding: 10px;
+        }
+        .calendar,
+        .weekdays {
+          grid-template-columns: repeat(7, minmax(0, 1fr));
+          gap: 2px;
+        }
+        .weekday {
+          display: block;
+          font-size: 0.65rem;
+          padding: 4px 0;
+          overflow: hidden;
+          white-space: nowrap;
+        }
+        .day {
+          padding: 3px;
+          min-height: 70px;
+        }
+        .month-year {
+          min-width: 0;
+          font-size: 1.1rem;
+        }
+        .calendar-header {
+          flex-direction: column;
+          gap: 10px;
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .pulse {
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(15, 157, 138, 0.4);
+        }
+        70% {
+          box-shadow: 0 0 0 10px rgba(15, 157, 138, 0);
+        }
+        100% {
+          box-shadow: 0 0 0 0 rgba(15, 157, 138, 0);
+        }
+      }
+
+      .loading {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid var(--primary);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .alert {
+        padding: 12px 15px;
+        border-radius: var(--border-radius);
+        margin-bottom: 15px;
+        font-weight: 500;
+      }
+
+      .alert-success {
+        background: rgba(76, 201, 240, 0.2);
+        color: #4cc9f0;
+        border: 1px solid rgba(76, 201, 240, 0.3);
+      }
+
+      .alert-error {
+        background: rgba(230, 57, 70, 0.2);
+        color: #e63946;
+        border: 1px solid rgba(230, 57, 70, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div class="logo-container">
+          <div class="logo-placeholder">
+            <img
+              src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none' stroke='%230f9d8a' stroke-width='5' stroke-linecap='round'%3E%3Crect x='8' y='13' width='48' height='43' rx='8'/%3E%3Cpath d='M8 27h48M21 8v10M43 8v10M23 41l7 7 12-13'/%3E%3C/svg%3E"
+              alt="Demo logo"
+            />
+          </div>
+          <div class="header-text">
+            <h1>Social Media Content Calendar</h1>
+            <p class="slogan">Demo with sample data. Changes reset when you refresh.</p>
+          </div>
+        </div>
+        <button class="theme-toggle" id="themeToggle">
+          <i class="fas fa-sun"></i>
+        </button>
+      </header>
+
+      <div class="stats">
+        <div class="stat-card">
+          <i class="fas fa-calendar-day fa-2x" style="color: #0f9d8a"></i>
+          <div class="stat-value" id="total-events">0</div>
+          <div class="stat-label">Scheduled Posts</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-file-image fa-2x" style="color: #2fbfa9"></i>
+          <div class="stat-value" id="posts-this-month">0</div>
+          <div class="stat-label">This Month</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-users fa-2x" style="color: #5fd0bd"></i>
+          <div class="stat-value" id="platforms-used">0</div>
+          <div class="stat-label">Platforms Used</div>
+        </div>
+      </div>
+
+      <div class="calendar-container">
+        <div class="calendar-wrapper">
+          <div class="calendar-header">
+            <div class="month-nav">
+              <button class="nav-btn" id="prev-month">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <div class="month-year" id="current-month"></div>
+              <button class="nav-btn" id="next-month">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+            <button class="btn" id="today-btn">
+              <i class="fas fa-calendar-day"></i> Today
+            </button>
+          </div>
+
+          <div class="weekdays">
+            <div class="weekday">Sunday</div>
+            <div class="weekday">Monday</div>
+            <div class="weekday">Tuesday</div>
+            <div class="weekday">Wednesday</div>
+            <div class="weekday">Thursday</div>
+            <div class="weekday">Friday</div>
+            <div class="weekday">Saturday</div>
+          </div>
+
+          <div class="calendar" id="calendar"></div>
+        </div>
+
+        <div class="sidebar">
+          <h3><i class="fas fa-plus-circle"></i> Add New Content</h3>
+          <div id="form-alert"></div>
+          <form id="contentForm" enctype="multipart/form-data">
+            <div class="form-group">
+              <label for="date"><i class="far fa-calendar"></i> Date</label>
+              <input type="date" id="date" name="date" required />
+            </div>
+
+            <div class="form-group">
+              <label for="title"><i class="far fa-edit"></i> Post Title</label>
+              <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Enter post title"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="caption"
+                ><i class="far fa-comment"></i> Caption</label
+              >
+              <textarea
+                id="caption"
+                name="caption"
+                placeholder="Write your post caption here..."
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <label><i class="fas fa-share-alt"></i> Select Platforms</label>
+              <div class="platforms">
+                <label class="platform-option">
+                  <input type="checkbox" value="Facebook" class="platform" />
+                  <i class="fab fa-facebook" style="color: #1877f2"></i>
+                  Facebook
+                </label>
+                <label class="platform-option">
+                  <input type="checkbox" value="Instagram" class="platform" />
+                  <i class="fab fa-instagram" style="color: #e4405f"></i>
+                  Instagram
+                </label>
+                <label class="platform-option">
+                  <input type="checkbox" value="TikTok" class="platform" />
+                  <i class="fab fa-tiktok"></i> TikTok
+                </label>
+                <label class="platform-option">
+                  <input type="checkbox" value="Twitter" class="platform" />
+                  <i class="fab fa-twitter" style="color: #1da1f2"></i> Twitter
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group" hidden>
+              <label><i class="far fa-file-image"></i> Upload Media</label>
+              <div class="file-upload">
+                <label for="file" class="file-upload-label">
+                  <i class="fas fa-cloud-upload-alt"></i> Choose a file or drag
+                  it here
+                </label>
+                <input
+                  type="file"
+                  accept="image/*, video/*"
+                  id="file"
+                  name="file"
+                  style="display: none"
+                />
+                <div class="file-name" id="file-name">No file chosen</div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn" id="submit-btn">
+              <i class="fas fa-paper-plane"></i> Schedule Post
+            </button>
+            <button type="button" class="btn btn-outline" id="cancel-edit" hidden>
+              Cancel editing
+            </button>
+          </form>
+        </div>
+      </div>
+      <div class="social-accounts" hidden>
+        <h3><i class="fas fa-link"></i> Connected Accounts</h3>
+        <div id="connected-accounts">
+          <div class="no-accounts">No accounts connected</div>
+        </div>
+        <div class="account-actions">
+          <button class="btn btn-outline" onclick="connectAccount('facebook')">
+            <i class="fab fa-facebook"></i> Connect Facebook
+          </button>
+          <button class="btn btn-outline" onclick="connectAccount('instagram')">
+            <i class="fab fa-instagram"></i> Connect Instagram
+          </button>
+          <button class="btn btn-outline" onclick="connectAccount('tiktok')">
+            <i class="fab fa-tiktok"></i> Connect TikTok
+          </button>
+          <button class="btn btn-outline" onclick="connectAccount('twitter')">
+            <i class="fab fa-twitter"></i> Connect Twitter
+          </button>
+        </div>
+      </div>
+
+      <div class="events-list">
+        <h3><i class="fas fa-list"></i> Upcoming Scheduled Posts</h3>
+        <div id="upcoming-events">
+          <div class="no-events">Loading upcoming posts...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Day Events Modal -->
+    <div class="modal" id="dayModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="modal-title" id="modalDate">Date</div>
+          <button class="close-modal" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="day-events" id="dayEvents">
+            <!-- Events will be populated here -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Demo only: answers the app's API calls in the browser, so no server is needed
+      (() => {
+        const day = (offset) => {
+          const d = new Date();
+          d.setDate(d.getDate() + offset);
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        };
+        const make = (id, offset, title, caption, platforms) => ({
+          id, date: day(offset), title, caption, platforms: JSON.stringify(platforms), file_path: null,
+        });
+        let posts = [
+          make(1, 0, "Year-end thank you", "Thank you for a great year!", ["Facebook", "Instagram"]),
+          make(2, 2, "New Year greeting", "Wishing you a bright new year.", ["Instagram"]),
+          make(3, 5, "Back to work tips", "Three ways to plan your January.", ["TikTok", "Twitter"]),
+        ];
+        let nextId = 4;
+        const reply = (body, status = 200) =>
+          Promise.resolve(new Response(JSON.stringify(body), { status }));
+
+        window.fetch = (url, options = {}) => {
+          const method = options.method || "GET";
+          const path = String(url);
+          const data = options.body ? Object.fromEntries(options.body) : {};
+          delete data.file;
+          if (path === "/api/stats") {
+            const month = day(0).slice(0, 7);
+            return reply({
+              total_events: posts.length,
+              events_this_month: posts.filter((p) => p.date.startsWith(month)).length,
+              platforms_used: new Set(posts.flatMap((p) => JSON.parse(p.platforms))).size,
+            });
+          }
+          if (path.startsWith("/api/events/date/")) {
+            return reply(posts.filter((p) => p.date === path.split("/").pop()));
+          }
+          if (path === "/api/events" && method === "GET") return reply(posts);
+          if (path === "/api/events") {
+            const post = { id: nextId++, file_path: null, ...data };
+            posts.push(post);
+            return reply({ event: post }, 201);
+          }
+          const id = Number(path.split("/").pop());
+          if (method === "DELETE") posts = posts.filter((p) => p.id !== id);
+          if (method === "PUT") posts = posts.map((p) => (p.id === id ? { ...p, ...data } : p));
+          return reply({});
+        };
+      })();
+    </script>
+    <script>
+      // Calendar state
+      let currentDate = new Date();
+      let events = [];
+      let editingId = null;
+
+      // DOM elements
+      const calendarEl = document.getElementById("calendar");
+      const currentMonthEl = document.getElementById("current-month");
+      const prevMonthBtn = document.getElementById("prev-month");
+      const nextMonthBtn = document.getElementById("next-month");
+      const todayBtn = document.getElementById("today-btn");
+      const contentForm = document.getElementById("contentForm");
+      const fileInput = document.getElementById("file");
+      const fileNameEl = document.getElementById("file-name");
+      const dayModal = document.getElementById("dayModal");
+      const modalDateEl = document.getElementById("modalDate");
+      const dayEventsEl = document.getElementById("dayEvents");
+      const closeModalBtn = document.getElementById("closeModal");
+      const upcomingEventsEl = document.getElementById("upcoming-events");
+      const totalEventsEl = document.getElementById("total-events");
+      const postsThisMonthEl = document.getElementById("posts-this-month");
+      const platformsUsedEl = document.getElementById("platforms-used");
+      const formAlertEl = document.getElementById("form-alert");
+      const submitBtn = document.getElementById("submit-btn");
+      const themeToggle = document.getElementById("themeToggle");
+
+      // Theme toggle functionality
+      themeToggle.addEventListener("click", () => {
+        document.body.classList.toggle("light-mode");
+        if (document.body.classList.contains("light-mode")) {
+          themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+        } else {
+          themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        }
+      });
+
+      const cancelEditBtn = document.getElementById("cancel-edit");
+
+      // Stops titles/captions being run as HTML
+      function escapeHtml(value) {
+        return String(value ?? "").replace(
+          /[&<>"']/g,
+          (c) =>
+            ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+        );
+      }
+
+      // "YYYY-MM-DD" as a local date (new Date(string) would read it as UTC)
+      function parseDate(value) {
+        const [y, m, d] = value.split("-").map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function toDateString(date) {
+        const m = String(date.getMonth() + 1).padStart(2, "0");
+        const d = String(date.getDate()).padStart(2, "0");
+        return `${date.getFullYear()}-${m}-${d}`;
+      }
+
+      function startOfToday() {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return today;
+      }
+
+      function parsePlatforms(event) {
+        try {
+          return JSON.parse(event.platforms);
+        } catch (e) {
+          return [];
+        }
+      }
+
+      async function loadConnectedAccounts() {
+        try {
+          const response = await fetch("/api/connected_accounts");
+          const accounts = await response.json();
+
+          const accountsContainer =
+            document.getElementById("connected-accounts");
+
+          if (accounts.length === 0) {
+            accountsContainer.innerHTML =
+              '<div class="no-accounts">No accounts connected</div>';
+            return;
+          }
+
+          accountsContainer.innerHTML = accounts
+            .map(
+              (account) => `
+                <div class="account-item">
+                    <div class="account-info">
+                        <i class="fab fa-${account.platform}"></i>
+                        <span class="account-platform">${
+                          account.platform
+                        }</span>
+                        <span>${escapeHtml(account.account_name)}</span>
+                    </div>
+                    <div class="account-status">
+                        ${
+                          account.expires_at &&
+                          new Date(account.expires_at) > new Date()
+                            ? '<span style="color: var(--success);">✓ Connected</span>'
+                            : '<span style="color: var(--gray);">⚠ Expired</span>'
+                        }
+                    </div>
+                </div>
+            `
+            )
+            .join("");
+        } catch (error) {
+          console.error("Error loading accounts:", error);
+        }
+      }
+
+      // Connect social media account
+      function connectAccount(platform) {
+        // Instagram business accounts are connected through Facebook
+        if (platform === "facebook" || platform === "instagram") {
+          window.open("/auth/facebook", "_blank", "width=600,height=700");
+        } else {
+          showAlert("TikTok and Twitter connections are not available yet", "error");
+        }
+      }
+
+      // Publish a post to Instagram now
+      async function scheduleEvent(eventId) {
+        if (!confirm("Publish this post to Instagram now?")) return;
+
+        try {
+          const response = await fetch(`/api/events/${eventId}/schedule`, {
+            method: "POST",
+          });
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Failed to publish post");
+          }
+
+          showAlert("Posted to Instagram successfully!", "success");
+          await refresh();
+        } catch (error) {
+          console.error("Error publishing post:", error);
+          showAlert(error.message, "error");
+        }
+      }
+
+      async function refresh() {
+        await loadEvents();
+        renderCalendar();
+        updateStats();
+        renderUpcomingEvents();
+      }
+
+      // API endpoints
+      const API_BASE = "/api";
+
+      // Initialize the calendar
+      async function initCalendar() {
+        // Event listeners (attached once each)
+        prevMonthBtn.addEventListener("click", goToPrevMonth);
+        nextMonthBtn.addEventListener("click", goToNextMonth);
+        todayBtn.addEventListener("click", goToToday);
+        contentForm.addEventListener("submit", handleFormSubmit);
+        fileInput.addEventListener("change", updateFileName);
+        cancelEditBtn.addEventListener("click", resetForm);
+        closeModalBtn.addEventListener("click", closeModal);
+        dayModal.addEventListener("click", (e) => {
+          if (e.target === dayModal) closeModal();
+        });
+
+        // Drag and drop onto the upload box
+        const dropZone = document.querySelector(".file-upload-label");
+        dropZone.addEventListener("dragover", (e) => e.preventDefault());
+        dropZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            updateFileName();
+          }
+        });
+
+        resetForm();
+        await refresh();
+      }
+
+      // Load events from backend
+      async function loadEvents() {
+        try {
+          const response = await fetch(`${API_BASE}/events`);
+          if (!response.ok) throw new Error("Failed to load events");
+          events = await response.json();
+        } catch (error) {
+          console.error("Error loading events:", error);
+          showAlert("Error loading events. Please refresh the page.", "error");
+        }
+      }
+
+      // Render the calendar
+      function renderCalendar() {
+        calendarEl.innerHTML = "";
+
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const today = startOfToday();
+
+        // Update month/year display
+        currentMonthEl.textContent = currentDate.toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric",
+        });
+
+        // Get first day of month and days in month
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        // Add empty cells for days before the first day of the month
+        for (let i = 0; i < firstDay; i++) {
+          calendarEl.innerHTML += `<div class="day empty"></div>`;
+        }
+
+        // Add days of the month
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${year}-${String(month + 1).padStart(
+            2,
+            "0"
+          )}-${String(day).padStart(2, "0")}`;
+          const dayEvents = events.filter((event) => event.date === dateStr);
+          const dayDate = parseDate(dateStr);
+
+          const isToday = isSameDay(dayDate, today);
+          const isPast = dayDate < today;
+
+          let dayHTML = `
+              <div class="day ${isToday ? "today" : ""} ${
+            isPast ? "past" : ""
+          }" data-date="${dateStr}">
+                  <div class="day-number">${day}</div>
+                  <div class="events">
+          `;
+
+          // Add event indicators
+          dayEvents.slice(0, 2).forEach((event) => {
+            const platformsHTML = parsePlatforms(event)
+              .map(
+                (p) => `<span class="platform-tag">${escapeHtml(p.substring(0, 1))}</span>`
+              )
+              .join("");
+
+            dayHTML += `
+                  <div class="event" data-id="${event.id}">
+                      ${platformsHTML} ${escapeHtml(event.title)}
+                  </div>
+              `;
+          });
+
+          // Show indicator if there are more events
+          if (dayEvents.length > 2) {
+            dayHTML += `<div class="event">+${dayEvents.length - 2} more</div>`;
+          }
+
+          dayHTML += `</div></div>`;
+          calendarEl.innerHTML += dayHTML;
+        }
+
+        // Open a day. Past days only open if they have posts (to view or delete)
+        document.querySelectorAll(".day:not(.empty)").forEach((day) => {
+          day.addEventListener("click", () => {
+            const date = day.dataset.date;
+            const hasPosts = events.some((e) => e.date === date);
+            if (day.classList.contains("past") && !hasPosts) {
+              showAlert("Cannot schedule posts for past dates", "error");
+              return;
+            }
+            openDayModal(date);
+            if (!day.classList.contains("past")) {
+              if (editingId === null) document.getElementById("date").value = date;
+            }
+          });
+        });
+
+        // Add click event to individual events
+        document.querySelectorAll(".event[data-id]").forEach((event) => {
+          event.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const eventId = parseInt(event.dataset.id);
+            const eventObj = events.find((e) => e.id === eventId);
+            if (eventObj) {
+              alert(
+                `Event: ${eventObj.title}\nDate: ${eventObj.date}\nPlatforms: ${parsePlatforms(
+                  eventObj
+                ).join(", ")}\nCaption: ${eventObj.caption}`
+              );
+            }
+          });
+        });
+      }
+
+      // Navigation functions
+      function goToPrevMonth() {
+        currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1);
+        renderCalendar();
+      }
+
+      function goToNextMonth() {
+        currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+        renderCalendar();
+      }
+
+      function goToToday() {
+        currentDate = new Date();
+        renderCalendar();
+      }
+
+      // Check if two dates are the same day
+      function isSameDay(date1, date2) {
+        return (
+          date1.getFullYear() === date2.getFullYear() &&
+          date1.getMonth() === date2.getMonth() &&
+          date1.getDate() === date2.getDate()
+        );
+      }
+
+      // Create a post, or save changes to the one being edited
+      async function handleFormSubmit(e) {
+        e.preventDefault();
+
+        const date = document.getElementById("date").value;
+        const title = document.getElementById("title").value.trim();
+        const caption = document.getElementById("caption").value.trim();
+        const platforms = [...document.querySelectorAll(".platform:checked")].map(
+          (cb) => cb.value
+        );
+
+        if (!title || !caption) {
+          showAlert("Title and caption are required", "error");
+          return;
+        }
+        if (parseDate(date) < startOfToday()) {
+          showAlert("Cannot schedule posts for past dates", "error");
+          return;
+        }
+        if (platforms.length === 0) {
+          showAlert("Please select at least one platform", "error");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("date", date);
+        formData.append("title", title);
+        formData.append("caption", caption);
+        formData.append("platforms", JSON.stringify(platforms));
+        if (fileInput.files.length > 0) {
+          formData.append("file", fileInput.files[0]);
+        }
+
+        const isEdit = editingId !== null;
+        submitBtn.innerHTML = '<div class="loading"></div> Saving...';
+        submitBtn.disabled = true;
+
+        try {
+          const response = await fetch(
+            isEdit ? `${API_BASE}/events/${editingId}` : `${API_BASE}/events`,
+            { method: isEdit ? "PUT" : "POST", body: formData }
+          );
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.error || "Failed to save post");
+          }
+
+          showAlert(
+            `Post "${title}" ${isEdit ? "updated" : "scheduled"} successfully!`,
+            "success"
+          );
+          resetForm();
+          await refresh();
+        } catch (error) {
+          console.error("Error saving post:", error);
+          showAlert(error.message, "error");
+          setSubmitLabel();
+        } finally {
+          submitBtn.disabled = false;
+        }
+      }
+
+      function setSubmitLabel() {
+        submitBtn.innerHTML =
+          editingId === null
+            ? '<i class="fas fa-paper-plane"></i> Schedule Post'
+            : '<i class="fas fa-save"></i> Update Post';
+      }
+
+      function resetForm() {
+        editingId = null;
+        contentForm.reset();
+        fileNameEl.textContent = "No file chosen";
+        const dateInput = document.getElementById("date");
+        dateInput.min = dateInput.value = toDateString(new Date());
+        cancelEditBtn.hidden = true;
+        setSubmitLabel();
+      }
+
+      // Update file name display
+      function updateFileName() {
+        if (fileInput.files.length > 0) {
+          fileNameEl.textContent = fileInput.files[0].name;
+        } else {
+          fileNameEl.textContent = "No file chosen";
+        }
+      }
+
+      // Show alert message
+      let alertTimer;
+      function showAlert(message, type) {
+        formAlertEl.innerHTML = `<div class="alert alert-${type}">${escapeHtml(message)}</div>`;
+        clearTimeout(alertTimer);
+        alertTimer = setTimeout(() => {
+          formAlertEl.innerHTML = "";
+        }, 5000);
+      }
+
+      // Open day modal
+      async function openDayModal(date) {
+        try {
+          const response = await fetch(`${API_BASE}/events/date/${date}`);
+          if (!response.ok) throw new Error("Failed to load day events");
+          const dayEvents = await response.json();
+
+          const dateObj = parseDate(date);
+          modalDateEl.textContent = dateObj.toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+
+          dayEventsEl.innerHTML = "";
+
+          if (dayEvents.length === 0) {
+            dayEventsEl.innerHTML =
+              '<div class="no-events">No posts scheduled for this day</div>';
+          } else {
+            dayEvents.forEach((event) => {
+              const platformsHTML = parsePlatforms(event)
+                .map((p) => `<span class="event-platform">${escapeHtml(p)}</span>`)
+                .join("");
+
+              const eventHTML = `
+                            <div class="day-event">
+                                <div class="event-header">
+                                    <div class="event-title">${escapeHtml(event.title)}</div>
+                                </div>
+                                <div class="event-caption">${escapeHtml(event.caption)}</div>
+                                <div class="event-platforms">${platformsHTML}</div>
+                                <div class="event-actions">
+                                    <button class="btn btn-edit" data-id="${event.id}">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                    <button class="btn btn-delete" data-id="${event.id}">
+                                        <i class="fas fa-trash"></i> Delete
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+
+              dayEventsEl.innerHTML += eventHTML;
+            });
+
+            // Add event listeners to action buttons
+            dayEventsEl.querySelectorAll(".btn-edit").forEach((btn) => {
+              btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const eventId = parseInt(btn.dataset.id);
+                editEvent(eventId);
+              });
+            });
+
+            dayEventsEl.querySelectorAll(".btn-delete").forEach((btn) => {
+              btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const eventId = parseInt(btn.dataset.id);
+                deleteEvent(eventId);
+              });
+            });
+          }
+
+          dayModal.style.display = "flex";
+        } catch (error) {
+          console.error("Error loading day events:", error);
+          showAlert("Error loading events for this day", "error");
+        }
+      }
+
+      // Close modal
+      function closeModal() {
+        dayModal.style.display = "none";
+      }
+
+      // Edit event
+      function editEvent(eventId) {
+        const event = events.find((e) => e.id === eventId);
+        if (!event) return;
+
+        if (parseDate(event.date) < startOfToday()) {
+          closeModal();
+          showAlert("Cannot edit posts from past dates", "error");
+          return;
+        }
+
+        resetForm();
+        editingId = eventId;
+
+        // Populate form with event data
+        document.getElementById("date").value = event.date;
+        document.getElementById("title").value = event.title;
+        document.getElementById("caption").value = event.caption;
+
+        parsePlatforms(event).forEach((platform) => {
+          const checkbox = document.querySelector(`.platform[value="${platform}"]`);
+          if (checkbox) checkbox.checked = true;
+        });
+
+        if (event.file_path) {
+          fileNameEl.textContent = event.file_path;
+        }
+
+        cancelEditBtn.hidden = false;
+        setSubmitLabel();
+        closeModal();
+        document.getElementById("title").focus();
+      }
+
+      // Delete event
+      async function deleteEvent(eventId) {
+        if (!confirm("Are you sure you want to delete this post?")) return;
+
+        try {
+          const response = await fetch(`${API_BASE}/events/${eventId}`, {
+            method: "DELETE",
+          });
+
+          if (!response.ok) {
+            const result = await response.json();
+            throw new Error(result.error || "Failed to delete event");
+          }
+
+          showAlert("Post deleted successfully!", "success");
+          if (editingId === eventId) resetForm();
+          closeModal();
+          await refresh();
+        } catch (error) {
+          console.error("Error deleting event:", error);
+          showAlert(error.message, "error");
+        }
+      }
+
+      // Update statistics
+      async function updateStats() {
+        try {
+          const response = await fetch(`${API_BASE}/stats`);
+          if (!response.ok) throw new Error("Failed to load stats");
+          const stats = await response.json();
+
+          totalEventsEl.textContent = stats.total_events;
+          postsThisMonthEl.textContent = stats.events_this_month;
+          platformsUsedEl.textContent = stats.platforms_used;
+        } catch (error) {
+          console.error("Error loading stats:", error);
+        }
+      }
+
+      // Render upcoming events (today and the next 7 days)
+      function renderUpcomingEvents() {
+        const today = startOfToday();
+        const nextWeek = startOfToday();
+        nextWeek.setDate(today.getDate() + 7);
+
+        const upcomingEvents = events
+          .filter((event) => {
+            const eventDate = parseDate(event.date);
+            return eventDate >= today && eventDate <= nextWeek;
+          })
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        if (upcomingEvents.length === 0) {
+          upcomingEventsEl.innerHTML =
+            '<div class="no-events">No upcoming posts in the next 7 days</div>';
+          return;
+        }
+
+        upcomingEventsEl.innerHTML = upcomingEvents
+          .map((event) => {
+            const platforms = parsePlatforms(event);
+            const platformsHTML = platforms
+              .map((p) => `<span class="event-platform">${escapeHtml(p)}</span>`)
+              .join("");
+
+            let publishButton = "";
+            if (event.published) {
+              publishButton = '<span class="scheduled-badge">✓ Published</span>';
+            } else if (false) {
+              publishButton = `<button class="btn btn-schedule" onclick="scheduleEvent(${event.id})">
+                  <i class="fas fa-share"></i> Publish to Instagram now
+                </button>`;
+            }
+
+            return `
+              <div class="event-item">
+                <div class="event-header">
+                  <div class="event-title">${escapeHtml(event.title)}</div>
+                  <div class="event-date">${parseDate(event.date).toLocaleDateString()}</div>
+                </div>
+                <div class="event-caption">${escapeHtml(event.caption)}</div>
+                <div class="event-platforms">${platformsHTML}</div>
+                ${publishButton}
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Initialize the application
+      document.addEventListener("DOMContentLoaded", initCalendar);
+    </script>
+  </body>
+</html>
